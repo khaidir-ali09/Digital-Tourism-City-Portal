@@ -1,0 +1,171 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  admin
+  user
+}
+
+model User {
+  id               BigInt             @id @default(autoincrement())
+  name             String
+  email            String             @unique
+  password         String
+  role             Role               @default(user)
+  favorites        UserFavorite[]
+  preferences      UserPreference[]
+  tripPlans        TripPlan[]
+
+  @@map("users")
+}
+
+model City {
+  id                  BigInt               @id @default(autoincrement())
+  name                String
+  tagline             String?
+  description         String?              @db.Text
+  hero_image          String?
+  why_visit           String?              @db.Text
+  story_content       String?              @db.Text
+  histories           History[]
+  cultures            Culture[]
+  foods               Food[]
+  destinations        Destination[]
+  modernDevelopments  ModernDevelopment[]
+  travelGuides        TravelGuide[]
+
+  @@map("cities")
+}
+
+model History {
+  id       BigInt  @id @default(autoincrement())
+  city_id  BigInt
+  title    String
+  content  String? @db.Text
+  year     Int?
+  image    String?
+  city     City    @relation(fields: [city_id], references: [id])
+
+  @@map("histories")
+}
+
+model Culture {
+  id          BigInt  @id @default(autoincrement())
+  city_id     BigInt
+  name        String
+  description String? @db.Text
+  image       String?
+  city        City    @relation(fields: [city_id], references: [id])
+
+  @@map("cultures")
+}
+
+model Food {
+  id          BigInt  @id @default(autoincrement())
+  city_id     BigInt
+  name        String
+  description String? @db.Text
+  price_range String?
+  location    String?
+  image       String?
+  city        City    @relation(fields: [city_id], references: [id])
+
+  @@map("foods")
+}
+
+enum DestinationCategory {
+  Alam
+  Budaya
+  Religi
+  Modern
+}
+
+model Destination {
+  id            BigInt                @id @default(autoincrement())
+  city_id       BigInt
+  name          String
+  category      DestinationCategory
+  description   String?               @db.Text
+  ticket_price  String?
+  opening_hours String?
+  latitude      Decimal?
+  longitude     Decimal?
+  ota_link      String?
+  image         String?
+  city          City                  @relation(fields: [city_id], references: [id])
+  favorites     UserFavorite[]
+  tripPlanItems TripPlanItem[]
+
+  @@map("destinations")
+}
+
+model ModernDevelopment {
+  id          BigInt  @id @default(autoincrement())
+  city_id     BigInt
+  title       String
+  description String? @db.Text
+  image       String?
+  city        City    @relation(fields: [city_id], references: [id])
+
+  @@map("modern_developments")
+}
+
+model TravelGuide {
+  id             BigInt  @id @default(autoincrement())
+  city_id        BigInt
+  transportation String? @db.Text
+  best_time      String?
+  tips           String? @db.Text
+  city           City    @relation(fields: [city_id], references: [id])
+
+  @@map("travel_guides")
+}
+
+model UserFavorite {
+  id             BigInt      @id @default(autoincrement())
+  user_id        BigInt
+  destination_id BigInt
+  user           User        @relation(fields: [user_id], references: [id])
+  destination    Destination @relation(fields: [destination_id], references: [id])
+
+  @@map("user_favorites")
+}
+
+model UserPreference {
+  id       BigInt  @id @default(autoincrement())
+  user_id  BigInt
+  interest String
+  user     User    @relation(fields: [user_id], references: [id])
+
+  @@map("user_preferences")
+}
+
+model TripPlan {
+  id        BigInt         @id @default(autoincrement())
+  user_id   BigInt
+  title     String
+  duration  Int
+  budget    String?
+  interest  String?
+  user      User           @relation(fields: [user_id], references: [id])
+  items     TripPlanItem[]
+
+  @@map("trip_plans")
+}
+
+model TripPlanItem {
+  id             BigInt      @id @default(autoincrement())
+  trip_plan_id   BigInt
+  destination_id BigInt
+  visit_order    Int
+  tripPlan       TripPlan    @relation(fields: [trip_plan_id], references: [id])
+  destination    Destination @relation(fields: [destination_id], references: [id])
+
+  @@map("trip_plan_items")
+}
